@@ -152,6 +152,7 @@ def prop_tot(
     # (i)ao-to-atom indices for the ao-based (eda) partitioning;
     # pop_method == "iao": orthonormal iaos per spin
     # (lossless, since the occupied space lies within the iao span)
+    # note: iaos are NOT orthogonalized here
     iao_c = sc = iao_xc = None
     if part_method == "ao":
         if pop_method == "iao":
@@ -167,9 +168,10 @@ def prop_tot(
                 if i == 1 and (restrict or spin_mo.size == 0):
                     iao_c.append(iao_c[0])  # identical iaos / no beta electrons
                     continue
-                c_iao = lo.iao.iao(mol, mo_coeff[i][:, spin_mo], minao=minao)
-                iao_c.append(lo.vec_lowdin(c_iao, s))
-            sc = [s @ c for c in iao_c]
+                iao_c.append(lo.iao.iao(mol, mo_coeff[i][:, spin_mo], minao=minao))
+            # dual coefficients S C (C^T S C)^-1, so that sc^T D sc is the iao-basis
+            # 1-RDM (= S C for orthonormal iaos)
+            sc = [np.linalg.solve(c.T @ s @ c, c.T @ s).T for c in iao_c]
             ao_atm = np.array([lbl[0] for lbl in pmol.ao_labels(fmt=None)])
             if dft_calc:
                 # iaos, iao-basis 1-RDMs and iao-to-atom indices for the xc partitioning
