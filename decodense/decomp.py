@@ -75,7 +75,6 @@ class DecompCls:
 
     __slots__ = (
         "minao",
-        "mo_basis",
         "pop_method",
         "mo_init",
         "loc_exp",
@@ -97,7 +96,6 @@ class DecompCls:
     def __init__(
         self,
         minao: str = "MINAO",
-        mo_basis: str = "can",
         pop_method: str = "mulliken",
         mo_init: str = "can",
         loc_exp: int = 2,
@@ -118,7 +116,6 @@ class DecompCls:
         """
         # set system defaults
         self.minao = minao
-        self.mo_basis = mo_basis
         self.pop_method = pop_method
         self.mo_init = mo_init
         self.loc_exp = loc_exp
@@ -170,16 +167,18 @@ def sanity_check(
         raise ValueError(
             'invalid minao basis. valid choices: "MINAO" (default) or "ANO"'
         )
-    # MO basis
-    if decomp.mo_basis not in ("can", "fb", "pm"):
-        raise ValueError(
-            'invalid MO basis. valid choices: "can" (default), "fb", or "pm"'
-        )
     # population scheme
-    if decomp.pop_method not in ("mulliken", "lowdin", "meta_lowdin", "becke", "iao"):
+    if decomp.pop_method not in (
+        "mulliken",
+        "lowdin",
+        "lowdin_ano",
+        "meta_lowdin",
+        "becke",
+        "iao",
+    ):
         raise ValueError(
             'invalid population scheme. valid choices: "mulliken" (default), "lowdin", '
-            '"meta_lowdin", "becke", or "iao"'
+            '"lowdin_ano", "meta_lowdin", "becke", or "iao"'
         )
     # MO start guess (for localization)
     if decomp.mo_init not in ("can", "cholesky", "ibo"):
