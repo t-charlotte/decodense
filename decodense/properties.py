@@ -33,6 +33,9 @@ from .prop_tools import (
     _e_dft_x,
 )
 
+# IAO orthogonality switch
+# can be set via decodense.properties.ORTH_IAO
+ORTH_IAO = False
 
 def prop_tot(
     mol: Union[gto.Mole, pbc_gto.Cell],
@@ -168,7 +171,8 @@ def prop_tot(
                 if i == 1 and (restrict or spin_mo.size == 0):
                     iao_c.append(iao_c[0])  # identical iaos / no beta electrons
                     continue
-                iao_c.append(lo.iao.iao(mol, mo_coeff[i][:, spin_mo], minao=minao))
+                c_iao = lo.iao.iao(mol, mo_coeff[i][:, spin_mo], minao=minao)
+                iao_c.append(lo.vec_lowdin(c_iao, s) if ORTH_IAO else c_iao)
             # dual coefficients S C (C^T S C)^-1, so that sc^T D sc is the iao-basis
             # 1-RDM (= S C for orthonormal iaos)
             sc = [np.linalg.solve(c.T @ s @ c, c.T @ s).T for c in iao_c]
